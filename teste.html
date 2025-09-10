@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Teste API</title>
+</head>
+<body style="font-family: Arial; text-align: center; padding: 40px;">
+
+  <h1>Teste de Vendas</h1>
+
+  <form id="form">
+    <label>Vendedor:</label>
+    <input type="text" id="vendedor" value="Leo"><br><br>
+
+    <label>Tipo:</label>
+    <input type="text" id="tipo" value="NovoINSS"><br><br>
+
+    <label>Valor:</label>
+    <input type="number" id="valor" value="2000"><br><br>
+
+    <button type="submit">Salvar Venda</button>
+  </form>
+
+  <h2>Resultado:</h2>
+  <pre id="resultado"></pre>
+
+  <script>
+    const API = "http://localhost:3000";
+
+    document.getElementById("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const vendedor = document.getElementById("vendedor").value;
+      const tipo = document.getElementById("tipo").value;
+      const valor = Number(document.getElementById("valor").value);
+
+      const res = await fetch(API + "/vendas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ vendedor, tipo, valor })
+      });
+
+      const data = await res.json();
+      document.getElementById("resultado").textContent = JSON.stringify(data, null, 2);
+    });
+  </script>
+</body>
+</html>

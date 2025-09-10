@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Termômetro de Vendas</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #333; }
+    header { background: #2196f3; color: white; padding: 20px; text-align: center; }
+    header h1 { font-size: 28px; font-weight: bold; text-transform: uppercase; }
+    header img { margin-left: 10px; }
+
+    .container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 20px; }
+    .card { background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 8px 20px rgba(33,150,243,0.4); text-align: center; }
+    .card h3 { font-size: 20px; color: #2196f3; font-weight: bold; display:flex; justify-content:center; align-items:center; gap:8px; }
+    .card p { font-size: 16px; font-weight: 900; }
+    .meta { color: #2196f3; }
+    .total { color: #ff9800; }
+    .alcancado { color: #28a745; }
+    .foto-oval { width: 50px; height: 50px; object-fit: cover; border-radius: 50%; }
+    .progress-container { width: 100%; height: 18px; background: #ddd; border-radius: 10px; margin-top: 6px; overflow: hidden; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, #28a745, #66bb6a); width: 0%; transition: width 0.5s; }
+    .card button { margin-top: 10px; padding: 6px 12px; background:#2196f3; border:none; border-radius:8px; color:white; cursor:pointer; }
+    .card button:hover { background:#1976d2; }
+
+    .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px; }
+    canvas { background: #fff; border-radius: 15px; padding: 15px; box-shadow: 0 6px 15px rgba(33,150,243,0.3); }
+
+    .formulario, .login, .tabela-card { background:#fff; padding:20px; border-radius:15px; margin:20px; box-shadow:0 6px 15px rgba(33,150,243,0.3); }
+    .formulario h2, .login h2, .tabela-card h2 { margin-top: 0; color: #28a745; text-align: center; font-size: 22px; font-weight: bold; text-transform: uppercase; }
+    #status { text-align:center; margin:10px; font-weight:bold; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    table th, table td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+    table th { background: #2196f3; color: #fff; text-transform: uppercase; }
+    table tr:nth-child(even) { background: #f9f9f9; }
+
+    .modal { display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; }
+    .modal-content { background:#fff; padding:20px; border-radius:15px; box-shadow:0 8px 25px rgba(0,0,0,0.3); width:400px; text-align:center; }
+    .close-btn { margin-top:10px; background:#f44336; color:#fff; border:none; padding:8px 15px; border-radius:8px; cursor:pointer; }
+    .close-btn:hover { background:#c62828; }
+
+    .sair { background:#f44336 !important; color:white; border:none; padding:10px 15px; border-radius:8px; cursor:pointer; font-weight:bold; }
+    .sair:hover { background:#c62828 !important; }
+
+    /* Responsividade para celular */
+    @media (max-width: 768px) {
+      .container { grid-template-columns: 1fr; }
+      .charts { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Termômetro de Vendas</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #333; }
+    header { background: #2196f3; color: white; padding: 20px; text-align: center; }
+    header h1 { font-size: 28px; font-weight: bold; text-transform: uppercase; }
+    header img { margin-left: 10px; }
+
+    .container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 20px; }
+    .card { background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 8px 20px rgba(33,150,243,0.4); text-align: center; }
+    .card h3 { font-size: 20px; color: #2196f3; font-weight: bold; display:flex; justify-content:center; align-items:center; gap:8px; }
+    .card p { font-size: 16px; font-weight: 900; }
+    .meta { color: #2196f3; }
+    .total { color: #ff9800; }
+    .alcancado { color: #28a745; }
+    .foto-oval { width: 50px; height: 50px; object-fit: cover; border-radius: 50%; }
+    .progress-container { width: 100%; height: 18px; background: #ddd; border-radius: 10px; margin-top: 6px; overflow: hidden; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, #28a745, #66bb6a); width: 0%; transition: width 0.5s; }
+    .card button { margin-top: 10px; padding: 6px 12px; background:#2196f3; border:none; border-radius:8px; color:white; cursor:pointer; }
+    .card button:hover { background:#1976d2; }
+
+    .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 20px; }
+    canvas { background: #fff; border-radius: 15px; padding: 15px; box-shadow: 0 6px 15px rgba(33,150,243,0.3); }
+
+    .formulario, .login, .tabela-card { background:#fff; padding:20px; border-radius:15px; margin:20px; box-shadow:0 6px 15px rgba(33,150,243,0.3); }
+    .formulario h2, .login h2, .tabela-card h2 { margin-top: 0; color: #28a745; text-align: center; font-size: 22px; font-weight: bold; text-transform: uppercase; }
+    #status { text-align:center; margin:10px; font-weight:bold; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    table th, table td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+    table th { background: #2196f3; color: #fff; text-transform: uppercase; }
+    table tr:nth-child(even) { background: #f9f9f9; }
+
+    .modal { display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; }
+    .modal-content { background:#fff; padding:20px; border-radius:15px; box-shadow:0 8px 25px rgba(0,0,0,0.3); width:400px; text-align:center; }
+    .close-btn { margin-top:10px; background:#f44336; color:#fff; border:none; padding:8px 15px; border-radius:8px; cursor:pointer; }
+    .close-btn:hover { background:#c62828; }
+
+    .sair { background:#f44336 !important; color:white; border:none; padding:10px 15px; border-radius:8px; cursor:pointer; font-weight:bold; }
+    .sair:hover { background:#c62828 !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>
+      Termômetro de Vendas 
+      <img src="imagens/termometro.png" alt="Ícone Termômetro" style="width:40px; vertical-align:middle;">
+    </h1>
+  </header>
+
+  <!-- Cards -->
+  <section class="container">
+    <div class="card">
+      <h3><img src="imagens/leo.png" alt="Leo" class="foto-oval"> Leo</h3>
+      <p class="meta">📊 Meta: R$ 300.000</p>
+      <p id="totalLeo" class="total">💰 Total: R$ 0</p>
+      <p id="alcancadoLeo" class="alcancado">✅ Alcançado 0%</p>
+      <div class="progress-container"><div id="barraLeo" class="progress-bar"></div></div>
+      <button onclick="abrirPizza('Leo')">📊 Ver Pizza</button>
+    </div>
+
+    <div class="card">
+      <h3><img src="imagens/raiane.png" alt="Raiane" class="foto-oval"> Raiane</h3>
+      <p class="meta">📊 Meta: R$ 300.000</p>
+      <p id="totalRaiane" class="total">💰 Total: R$ 0</p>
+      <p id="alcancadoRaiane" class="alcancado">✅ Alcançado 0%</p>
+      <div class="progress-container"><div id="barraRaiane" class="progress-bar"></div></div>
+      <button onclick="abrirPizza('Raiane')">📊 Ver Pizza</button>
+    </div>
+
+    <div class="card">
+      <h3><img src="imagens/equipe.png" alt="Equipe" class="foto-oval"> Equipe</h3>
+      <p class="meta">📊 Meta: R$ 600.000</p>
+      <p id="totalEquipe" class="total">💰 Total Equipe: R$ 0</p>
+      <p id="alcancadoEquipe" class="alcancado">✅ Alcançado 0%</p>
+      <div class="progress-container"><div id="barraEquipe" class="progress-bar"></div></div>
+      <button onclick="abrirPizza('Equipe')">📊 Ver Pizza</button>
+    </div>
+  </section>
+
+  <!-- Tabela de metas -->
+  <section class="tabela-card">
+    <h2>
+      Meta e Comissão 
+      <img src="imagens/dolar.png" alt="Ícone Dólar" style="width:30px; vertical-align:middle;">
+    </h2>
+    <table>
+      <thead><tr><th>Meta</th><th>%</th><th>Comissão</th></tr></thead>
+      <tbody>
+        <tr><td>R$ 300k</td><td>0,40</td><td>R$ 1.200,00</td></tr>
+        <tr><td>R$ 400k</td><td>0,50</td><td>R$ 2.000,00</td></tr>
+        <tr><td>R$ 500k</td><td>0,60</td><td>R$ 3.000,00</td></tr>
+        <tr><td>R$ 600k à R$ 800k</td><td>1,00</td><td>R$ 6.000,00</td></tr>
+        <tr><td>R$ 800k à R$ 900k</td><td>1,50</td><td>R$ 13.500,00</td></tr>
+        <tr><td>R$ 900k à R$ 1M</td><td>1,70</td><td>R$ 17.000,00</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Status -->
+  <div id="status">⏳ Aguardando atualização...</div>
+
+  <!-- Gráficos -->
+  <section class="charts">
+    <canvas id="ranking"></canvas>
+    <canvas id="participacao"></canvas>
+  </section>
+
+  <!-- Modal Pizza -->
+  <div id="modalPizza" class="modal">
+    <div class="modal-content">
+      <h2 id="tituloPizza">Gráfico em Pizza</h2>
+      <canvas id="graficoPizza"></canvas>
+      <button class="close-btn" onclick="fecharPizza()">Fechar</button>
+    </div>
+  </div>
+
+  <!-- Login com senha -->
+  <section class="login" id="loginSection">
+    <h2>Acesso Restrito</h2>
+    <p>Digite a senha para editar os dados:</p>
+    <input type="password" id="senhaInput" placeholder="Senha">
+    <button onclick="verificarSenha()">Abrir Edição</button>
+  </section>
+
+  <!-- Formulário -->
+  <section class="formulario" id="formSection" style="display:none;">
+    <h2>Atualizar Vendas</h2>
+    <form id="formDados">
+      <h3>Vendas Leo</h3>
+      <input type="number" id="leo_novoInss" placeholder="Novo INSS">
+      <input type="number" id="leo_dividaInss" placeholder="Dívida INSS">
+      <input type="number" id="leo_cartaoInss" placeholder="Cartão INSS">
+      <input type="number" id="leo_novoOutros" placeholder="Novo Outros">
+      <input type="number" id="leo_cartaoOutros" placeholder="Cartão Outros">
+      <input type="number" id="leo_dividaOutros" placeholder="Dívida Outros">
+
+      <h3>Vendas Raiane</h3>
+      <input type="number" id="raiane_novoInss" placeholder="Novo INSS">
+      <input type="number" id="raiane_dividaInss" placeholder="Dívida INSS">
+      <input type="number" id="raiane_cartaoInss" placeholder="Cartão INSS">
+      <input type="number" id="raiane_novoOutros" placeholder="Novo Outros">
+      <input type="number" id="raiane_cartaoOutros" placeholder="Cartão Outros">
+      <input type="number" id="raiane_dividaOutros" placeholder="Dívida Outros">
+
+      <button type="submit">Salvar</button>
+      <button type="button" class="sair" onclick="sairEdicao()">Sair da Edição</button>
+    </form>
+  </section>
+
+  <!-- Script -->
+  <script>
+  const API = "http://localhost:3000"; // 👉 troque pelo Render depois
+  const metaFixa = 300000;
+  const senhaCorreta = "828813";
+  let vendas = { Leo: {}, Raiane: {} };
+
+  function verificarSenha() {
+    let senha = document.getElementById("senhaInput").value;
+    if (senha === senhaCorreta) {
+      document.getElementById("loginSection").style.display = "none";
+      document.getElementById("formSection").style.display = "block";
+    } else {
+      alert("Senha incorreta! Acesso negado.");
+    }
+  }
+  function sairEdicao() {
+    document.getElementById("formSection").style.display = "none";
+    document.getElementById("loginSection").style.display = "block";
+    document.getElementById("senhaInput").value = "";
+  }
+
+  function atualizarStatus(msg) {
+    const agora = new Date().toLocaleTimeString("pt-BR");
+    document.getElementById("status").textContent = `${msg} (Última atualização: ${agora})`;
+  }
+
+  async function salvar() {
+    atualizarStatus("🔄 Enviando...");
+    const vendasLeo = {
+      NovoINSS: Number(document.getElementById("leo_novoInss").value||0),
+      DividaINSS: Number(document.getElementById("leo_dividaInss").value||0),
+      CartaoINSS: Number(document.getElementById("leo_cartaoInss").value||0),
+      NovoOutros: Number(document.getElementById("leo_novoOutros").value||0),
+      CartaoOutros: Number(document.getElementById("leo_cartaoOutros").value||0),
+      DividaOutros: Number(document.getElementById("leo_dividaOutros").value||0),
+    };
+    const vendasRaiane = {
+      NovoINSS: Number(document.getElementById("raiane_novoInss").value||0),
+      DividaINSS: Number(document.getElementById("raiane_dividaInss").value||0),
+      CartaoINSS: Number(document.getElementById("raiane_cartaoInss").value||0),
+      NovoOutros: Number(document.getElementById("raiane_novoOutros").value||0),
+      CartaoOutros: Number(document.getElementById("raiane_cartaoOutros").value||0),
+      DividaOutros: Number(document.getElementById("raiane_dividaOutros").value||0),
+    };
+
+    for (let tipo in vendasLeo) {
+      if (vendasLeo[tipo]>0) {
+        await fetch(API + "/vendas", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ vendedor: "Leo", tipo, valor: vendasLeo[tipo] })
+        });
+      }
+    }
+    for (let tipo in vendasRaiane) {
+      if (vendasRaiane[tipo]>0) {
+        await fetch(API + "/vendas", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ vendedor: "Raiane", tipo, valor: vendasRaiane[tipo] })
+        });
+      }
+    }
+    atualizarStatus("✅ Dados salvos, atualizando...");
+    await carregar();
+  }
+
+  async function carregar() {
+    atualizarStatus("🔄 Carregando dados...");
+    const res = await fetch(API + "/vendas");
+    const dados = await res.json();
+
+    vendas = { Leo: {}, Raiane: {} };
+
+    dados.forEach(item => {
+      if (!vendas[item.vendedor]) vendas[item.vendedor] = {};
+      if (!vendas[item.vendedor][item.tipo]) vendas[item.vendedor][item.tipo] = 0;
+      vendas[item.vendedor][item.tipo] += Number(item.valor);
+    });
+
+    atualizarDashboard();
+    atualizarStatus("✅ Dados atualizados");
+  }
+
+  function atualizarDashboard() {
+    let totalLeo = Object.values(vendas.Leo).reduce((a,b)=>a+b,0);
+    let totalRaiane = Object.values(vendas.Raiane).reduce((a,b)=>a+b,0);
+    let totalEquipe = totalLeo + totalRaiane;
+
+    let percLeo = ((totalLeo / metaFixa) * 100).toFixed(1);
+    let percRaiane = ((totalRaiane / metaFixa) * 100).toFixed(1);
+    let percEquipe = ((totalEquipe / (metaFixa*2)) * 100).toFixed(1);
+
+    document.getElementById("totalLeo").innerText = `💰 Total: R$ ${totalLeo.toLocaleString()}`;
+    document.getElementById("alcancadoLeo").innerText = `✅ Alcançado ${percLeo}%`;
+    document.getElementById("barraLeo").style.width = percLeo+"%";
+
+    document.getElementById("totalRaiane").innerText = `💰 Total: R$ ${totalRaiane.toLocaleString()}`;
+    document.getElementById("alcancadoRaiane").innerText = `✅ Alcançado ${percRaiane}%`;
+    document.getElementById("barraRaiane").style.width = percRaiane+"%";
+
+    document.getElementById("totalEquipe").innerText = `💰 Total Equipe: R$ ${totalEquipe.toLocaleString()}`;
+    document.getElementById("alcancadoEquipe").innerText = `✅ Alcançado ${percEquipe}%`;
+    document.getElementById("barraEquipe").style.width = percEquipe+"%";
+
+    // atualizar gráficos
+    rankingChart.data.labels = ["NovoINSS","DividaINSS","CartaoINSS","NovoOutros","CartaoOutros","DividaOutros"];
+    rankingChart.data.datasets[0].data = rankingChart.data.labels.map(l => vendas.Leo[l]||0);
+    rankingChart.data.datasets[1].data = rankingChart.data.labels.map(l => vendas.Raiane[l]||0);
+    rankingChart.update();
+
+    pizzaChart.data.datasets[0].data = [totalLeo,totalRaiane];
+    pizzaChart.update();
+  }
+
+  // Modal Pizza
+  let pizzaIndv;
+  function abrirPizza(vendedor) {
+    let dados;
+    if (vendedor === "Leo") dados = ["NovoINSS","DividaINSS","CartaoINSS","NovoOutros","CartaoOutros","DividaOutros"].map(k => vendas.Leo[k]||0);
+    else if (vendedor === "Raiane") dados = ["NovoINSS","DividaINSS","CartaoINSS","NovoOutros","CartaoOutros","DividaOutros"].map(k => vendas.Raiane[k]||0);
+    else dados = ["NovoINSS","DividaINSS","CartaoINSS","NovoOutros","CartaoOutros","DividaOutros"].map(k => (vendas.Leo[k]||0)+(vendas.Raiane[k]||0));
+
+    document.getElementById("modalPizza").style.display = "flex";
+    document.getElementById("tituloPizza").innerText = `Gráfico de ${vendedor}`;
+    if (pizzaIndv) pizzaIndv.destroy();
+    let ctx = document.getElementById("graficoPizza").getContext("2d");
+    pizzaIndv = new Chart(ctx, {
+      type: "pie",
+      data: { 
+        labels: ["NovoINSS","DividaINSS","CartaoINSS","NovoOutros","CartaoOutros","DividaOutros"],
+        datasets: [{ data: dados, backgroundColor: ["#2196f3","#ff9800","#4caf50","#9c27b0","#ffc107","#f44336"] }]
+      }
+    });
+  }
+  function fecharPizza() { document.getElementById("modalPizza").style.display = "none"; }
+
+  // gráficos principais
+  const ctxRanking = document.getElementById("ranking").getContext("2d");
+  const ctxPizza = document.getElementById("participacao").getContext("2d");
+
+  let rankingChart = new Chart(ctxRanking, {
+    type: "bar",
+    data: {
+      labels: [],
+      datasets: [
+        { label: "Leo", data: [], backgroundColor: "#2196f3" },
+        { label: "Raiane", data: [], backgroundColor: "#ff9800" }
+      ]
+    },
+    options: { scales: { y: { beginAtZero: true } } }
+  });
+
+  let pizzaChart = new Chart(ctxPizza, {
+    type: "pie",
+    data: { labels: ["Leo","Raiane"], datasets: [{ data: [0,0], backgroundColor:["#2196f3","#ff9800"] }] }
+  });
+
+  document.getElementById("formDados").addEventListener("submit", function(e) {
+    e.preventDefault();
+    salvar();
+  });
+
+  window.onload = carregar;
+  </script>
+</body>
+</html> -->
+</body>
+</html>
