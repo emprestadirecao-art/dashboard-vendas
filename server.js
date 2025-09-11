@@ -1,43 +1,53 @@
-import express from "express";
-import cors from "cors";
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
 
 const app = express();
-app.use(cors());
 app.use(express.json());
+app.use(cors());
 
-// 🔹 Banco de dados temporário (array em memória)
-let vendas = [];
+// 🔹 Conexão com MongoDB Atlas usando variável de ambiente
+mongoose.connect(process.env.MONGO_URI, {
+  useNewUrlParser: true,
+  useUnifiedTopology: true
+})
+.then(() => console.log("✅ Conectado ao MongoDB Atlas"))
+.catch(err => console.error("❌ Erro ao conectar no MongoDB:", err));
 
-// rota de teste
-app.get("/", (req, res) => {
-  res.json({ msg: "🚀 API funcionando!" });
+// 🔹 Schema e Modelo
+const VendaSchema = new mongoose.Schema({
+  vendedor: String,
+  tipo: String,
+  valor: Number,
+  data: { type: Date, default: Date.now }
 });
 
-// rota para listar vendas
-app.get("/vendas", (req, res) => {
-  res.json(vendas);
-});
+const Venda = mongoose.model("Venda", VendaSchema);
 
-// rota para salvar uma venda
-app.post("/vendas", (req, res) => {
-  const { vendedor, tipo, valor } = req.body;
-  if (!vendedor || !tipo || !valor) {
-    return res.status(400).json({ error: "Dados inválidos" });
+// 🔹 Rota GET → retorna todas as vendas
+app.get("/vendas", async (req, res) => {
+  try {
+    const vendas = await Venda.find();
+    res.json(vendas);
+  } catch (err) {
+    res.status(500).json({ erro: "Erro ao buscar vendas" });
   }
-
-  const novaVenda = {
-    id: vendas.length + 1,
-    vendedor,
-    tipo,
-    valor,
-    data: new Date().toISOString()
-  };
-
-  vendas.push(novaVenda);
-  res.json({ status: "ok", venda: novaVenda });
 });
 
+// 🔹 Rota POST → adiciona uma nova venda
+app.post("/vendas", async (req, res) => {
+  try {
+    const venda = new Venda(req.body);
+    await venda.save();
+    res.json({ mensagem: "Venda salva com sucesso!" });
+  } catch (err) {
+    res.status(500).json({ erro: "Erro ao salvar venda" });
+  }
+});
+
+// 🔹 Porta (Render define automaticamente via process.env.PORT)
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`✅ API rodando na porta ${PORT}`));
+app.listen(PORT, () => console.log(`🚀 Servidor rodando na porta ${PORT}`));
+
 
 
